@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+:root {
+  --bg-ivory: #faf6ee;
+  --bg-parchment: #f3ead9;
+  --bg-card: #fffdf8;
+  --wood-deep: #3e2723;
+  --wood-warm: #5d4037;
+  --wood-soft: #8d6e63;
+  --gold-saffron: #c68b17;
+  --gold-bright: #d4a017;
+  --gold-soft: #f6e7c1;
+  --border-sandal: #e5d8c3;
+}
+
+body {
+  background-color: var(--bg-ivory);
+  color: var(--wood-deep);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  background-image: radial-gradient(circle at 20% 0%, rgba(212, 160, 23, 0.06), transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(93, 64, 55, 0.05), transparent 40%);
+  min-height: 100vh;
+}
+
+.font-serif-scripture {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+@keyframes rippleGlow {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.animate-ripple-glow {
+  animation: rippleGlow 0.75s ease-out forwards;
+}
+
+/* Custom subtle scrollbars for calm scripture reading */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f3ead9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c8b59a;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a48a6b;
+}
