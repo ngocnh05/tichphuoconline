@@ -1,6 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { getTodayLunarInfo, getVietnamDateParts } from "./lunar";
 
@@ -66,7 +67,9 @@ export interface HistoryArticleRow {
   created_at: string;
 }
 
-const DATA_DIR = path.join(process.cwd(), "data");
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "tichphuoconline-data")
+  : path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "tichphuoc.db");
 
 declare global {
@@ -909,10 +912,14 @@ Trong nhịp sống hiện đại ngày nay, tinh thần thực hành chánh ni�
 
 export function getDb(): DatabaseSync {
   if (!globalThis.__tichphuocDb) {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
+    try {
+      if (!fs.existsSync(DATA_DIR)) {
+        fs.mkdirSync(DATA_DIR, { recursive: true });
+      }
+      globalThis.__tichphuocDb = new DatabaseSync(DB_PATH);
+    } catch {
+      globalThis.__tichphuocDb = new DatabaseSync(":memory:");
     }
-    globalThis.__tichphuocDb = new DatabaseSync(DB_PATH);
   }
   if (globalThis.__tichphuocDbVersion !== DB_SCHEMA_VERSION) {
     createSchema(globalThis.__tichphuocDb);
