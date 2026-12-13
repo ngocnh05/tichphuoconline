@@ -291,24 +291,29 @@ export function PracticeRoom({ user, todayLunar, onOpenAuth, onPracticeRecorded 
 
   return (
     <div className="space-y-6">
-      {/* Top Sound & Serene Temple Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-[#e5d8c3] bg-[#3e2723] px-5 py-4 text-[#faf6ee] shadow-xs">
+      {/* Top Sound & Serene Buddha / Lotus Banner */}
+      <div className="relative flex min-h-[190px] items-end overflow-hidden rounded-3xl border border-[#d4a017]/50 bg-[#2b1a17] text-[#faf6ee] shadow-md sm:min-h-[220px]">
         <img
-          src="/images/ommani/img-6.jpg"
-          alt="Không gian thiền tập"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25"
+          src="/images/practice-banner.jpg"
+          alt="Không gian thiền đường thanh tịnh"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-75"
         />
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#241512]/95 via-[#2b1a17]/65 to-[#2b1a17]/20" />
+        <div className="relative z-10 flex w-full flex-col justify-between gap-4 p-5 sm:flex-row sm:items-end sm:p-7">
           <div>
-            <h1 className="flex items-center gap-2 text-lg font-bold text-[#f6e7c1]">
+            <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#d4a017]/50 bg-[#241512]/80 px-3 py-1 text-[11px] font-semibold text-[#f6e7c1] backdrop-blur-xs">
+              <span>🪷</span>
+              <span>Không gian Thiền Đường & Trì Niệm</span>
+            </span>
+            <h1 className="flex flex-wrap items-center gap-2 text-xl font-bold text-[#f6e7c1] sm:text-2xl">
               <Sparkles className="h-5 w-5 text-[#d4a017]" />
               <span>Phòng Tu Tập Chánh Niệm</span>
               <span className="rounded-full bg-[#d4a017] px-2.5 py-0.5 text-[11px] font-bold text-[#2b1a17]">
                 {totalInRoom}/{MAX_ROOM_CAPACITY} người
               </span>
             </h1>
-            <p className="text-xs text-[#e5d8c3]">
-              Tràng hạt điện tử, mõ & chuông gia trì và đồng hồ thiền định.
+            <p className="mt-1 text-xs text-[#e5d8c3] sm:text-sm">
+              Tràng hạt điện tử, mõ & chuông gia trì và đồng hồ thiền định giữa đạo tràng thanh tịnh.
               {todayLunar.isAuspiciousDay && (
                 <span className="ml-1 font-semibold text-[#f4b942]">
                   Hôm nay ({todayLunar.lunarLabel}) đang nhân đôi công đức x2!
@@ -323,7 +328,7 @@ export function PracticeRoom({ user, todayLunar, onOpenAuth, onPracticeRecorded 
               value={dedicationNote}
               onChange={(e) => setDedicationNote(e.target.value)}
               placeholder="Lời hồi hướng cho phiên này (tùy chọn)..."
-              className="w-60 rounded-xl border border-[#d4a017]/40 bg-[#2b1a17]/75 px-3 py-1.5 text-xs text-[#faf6ee] placeholder:text-[#e5d8c3]/60 focus:border-[#d4a017] focus:outline-none"
+              className="w-full rounded-xl border border-[#d4a017]/50 bg-[#241512]/85 px-3 py-2 text-xs text-[#faf6ee] placeholder:text-[#e5d8c3]/65 focus:border-[#d4a017] focus:outline-none sm:w-60"
             />
             <button
               type="button"
@@ -331,7 +336,7 @@ export function PracticeRoom({ user, todayLunar, onOpenAuth, onPracticeRecorded 
               className={`flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
                 soundEnabled
                   ? "border-[#d4a017]/60 bg-[#d4a017] text-[#2b1a17]"
-                  : "border-[#e5d8c3]/40 bg-[#2b1a17]/70 text-[#e5d8c3]"
+                  : "border-[#e5d8c3]/40 bg-[#2b1a17]/75 text-[#e5d8c3]"
               }`}
             >
               {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}

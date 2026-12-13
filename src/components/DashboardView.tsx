@@ -63,6 +63,51 @@ export function DashboardView({
 
   return (
     <div className="space-y-6">
+      {/* Buddha & Lotus Hero Banner (2-column: text left, full-frame image right at half height) */}
+      <section className="overflow-hidden rounded-3xl border border-[#d4a017]/50 bg-gradient-to-r from-[#241512] via-[#2b1a17] to-[#3e2723] text-[#faf6ee] shadow-md">
+        <div className="grid items-center gap-5 p-5 sm:p-7 md:grid-cols-2">
+          <div className="space-y-3">
+            <div className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#d4a017]/50 bg-[#2b1a17]/80 px-3 py-1 text-[11px] font-semibold text-[#f6e7c1]">
+              <span>🪷</span>
+              <span>Không gian Chánh Niệm & Tích Phước Online</span>
+            </div>
+
+            <h2 className="text-xl font-bold leading-snug text-[#f6e7c1] sm:text-2xl">
+              Tâm an vạn sự an · Mỗi niệm lành một đóa sen nở
+            </h2>
+            <p className="text-xs leading-relaxed text-[#e5d8c3]/95 sm:text-sm">
+              Dành vài phút mỗi ngày tụng một biến kinh, lần tràng hạt hay tĩnh tọa giữa đời thường để nuôi dưỡng bình an.
+            </p>
+            <div className="flex flex-wrap gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => onNavigate("scriptures")}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#d4a017] px-4 py-2 text-xs font-bold text-[#2b1a17] shadow-sm transition-colors hover:bg-[#e1b12c]"
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                <span>Đọc Kinh & Chú</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate("practice")}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#d4a017]/60 bg-[#3e2723]/85 px-4 py-2 text-xs font-semibold text-[#f6e7c1] transition-colors hover:bg-[#5d4037]"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-[#f4b942]" />
+                <span>Vào Phòng Tu Tập</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="overflow-hidden rounded-2xl border border-[#d4a017]/40 bg-[#1e120f] shadow-lg">
+            <img
+              src="/images/dashboard-buddha-lotus.jpg"
+              alt="Đức Phật và Hoa Sen thanh tịnh"
+              className="block h-auto w-full object-contain"
+            />
+          </div>
+        </div>
+      </section>
+
       {/* Today Lunar & Auspicious Day Banner */}
       <section
         className={`rounded-2xl border p-5 shadow-xs transition-all ${

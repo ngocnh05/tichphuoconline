@@ -121,3 +121,45 @@ export function playBeadClickSound(): void {
   osc.start(now);
   osc.stop(now + 0.06);
 }
+
+/**
+ * Tiếng mõ hạt gỗ (Wooden Bead Mõ for Scripture Chanting)
+ * Crisp sandalwood bead clack layered with warm solid wood resonance.
+ */
+export function playWoodenBeadMoSound(): void {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // Crisp wooden bead click attack
+  const beadOsc = ctx.createOscillator();
+  const beadGain = ctx.createGain();
+  beadOsc.type = "triangle";
+  beadOsc.frequency.setValueAtTime(1180, now);
+  beadOsc.frequency.exponentialRampToValueAtTime(520, now + 0.032);
+
+  beadGain.gain.setValueAtTime(0.001, now);
+  beadGain.gain.linearRampToValueAtTime(0.42, now + 0.002);
+  beadGain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+
+  beadOsc.connect(beadGain);
+  beadGain.connect(ctx.destination);
+  beadOsc.start(now);
+  beadOsc.stop(now + 0.075);
+
+  // Solid wooden body warmth
+  const bodyOsc = ctx.createOscillator();
+  const bodyGain = ctx.createGain();
+  bodyOsc.type = "sine";
+  bodyOsc.frequency.setValueAtTime(520, now);
+  bodyOsc.frequency.exponentialRampToValueAtTime(340, now + 0.05);
+
+  bodyGain.gain.setValueAtTime(0.001, now);
+  bodyGain.gain.linearRampToValueAtTime(0.32, now + 0.004);
+  bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+  bodyOsc.connect(bodyGain);
+  bodyGain.connect(ctx.destination);
+  bodyOsc.start(now);
+  bodyOsc.stop(now + 0.13);
+}

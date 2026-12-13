@@ -1,7 +1,7 @@
 import type { LunarDateInfo, UpcomingAuspiciousDay } from "@/lib/lunar";
 import type { RankProgress } from "@/lib/merit";
 
-export type AppTab = "dashboard" | "scriptures" | "practice" | "calendar" | "leaderboard" | "news";
+export type AppTab = "dashboard" | "scriptures" | "practice" | "calendar" | "leaderboard" | "news" | "history";
 
 export interface PublicUser {
   id: string;
@@ -28,6 +28,7 @@ export interface ScriptureItem {
   content: string;
   estimated_minutes: number;
   base_merit: number;
+  view_count: number;
 }
 
 export interface PracticeLogItem {
@@ -71,6 +72,19 @@ export interface PracticeRewardFeedback {
   streakBonus: number;
   multiplierReason: string | null;
   wasResetGently: boolean;
+}
+
+export interface HistoryArticleItem {
+  id: string;
+  title: string;
+  era_label: string;
+  summary: string;
+  content: string;
+  image_url: string;
+  source_ref: string;
+  is_user_created: number;
+  sort_order: number;
+  created_at: string;
 }
 
 export type { LunarDateInfo, UpcomingAuspiciousDay };

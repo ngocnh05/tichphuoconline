@@ -6,6 +6,7 @@ import {
   CalendarDays,
   Flame,
   Home,
+  Landmark,
   LogIn,
   LogOut,
   Newspaper,
@@ -31,10 +32,11 @@ const NAV_ITEMS: {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { id: "dashboard", label: "Hồ sơ & Tổng quan", shortLabel: "Hồ sơ", icon: Home },
+  { id: "news", label: "Tin Tức Phật Giáo", shortLabel: "Tin tức", icon: Newspaper },
+  { id: "history", label: "Lịch Sử Phật Giáo", shortLabel: "Lịch sử", icon: Landmark },
   { id: "scriptures", label: "Đọc Kinh & Chú", shortLabel: "Kinh", icon: BookOpen },
   { id: "practice", label: "Phòng Tu Tập", shortLabel: "Tu tập", icon: Sparkles },
   { id: "calendar", label: "Lịch Âm & Lễ", shortLabel: "Lịch Âm", icon: CalendarDays },
-  { id: "news", label: "Tin Tức Phật Giáo", shortLabel: "Tin tức", icon: Newspaper },
   { id: "leaderboard", label: "Bảng Xếp Hạng", shortLabel: "Xếp hạng", icon: Trophy },
 ];
 

@@ -1,12 +1,48 @@
 "use client";
 
-import React, { useState } from "react";
-import { ArrowLeft, BookOpen, Clock, Newspaper, Sparkles } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, Clock, Newspaper, Sparkles } from "lucide-react";
 import { BUDDHIST_NEWS_ARTICLES, BuddhistNewsArticle } from "@/data/news";
+
+const BLESSING_SLIDES = [
+  {
+    image: "/images/slider/slide-1.jpg",
+    title: "Lời Chúc Bình An Đến Muôn Loài",
+    blessing: "Nguyện cho khắp pháp giới chúng sanh thân tâm thường an lạc, ngày đêm sáu thời cát tường như ý.",
+  },
+  {
+    image: "/images/slider/slide-2.jpg",
+    title: "Ánh Sáng Giác Ngộ Dưới Cội Bồ Đề",
+    blessing: "Nguyện mọi người giữ được tâm từ bi thanh khiết, vững chãi trước mọi biến động của cuộc đời.",
+  },
+  {
+    image: "/images/slider/slide-3.jpg",
+    title: "Tâm Tĩnh Lặng Giữa Non Xanh",
+    blessing: "Nguyện ánh sáng chánh niệm soi rọi từng bước chân, giúp gia đình hòa thuận, vạn sự hanh thông.",
+  },
+  {
+    image: "/images/slider/slide-4.jpg",
+    title: "Chánh Pháp Soi Sáng Nhân Gian",
+    blessing: "Nguyện cho người đang bệnh khổ sớm ngày bình phục, người đang âu lo sớm tìm thấy bến bờ bình yên.",
+  },
+  {
+    image: "/images/slider/slide-5.jpg",
+    title: "Bước Chân An Lạc",
+    blessing: "Nguyện gieo hạt giống thiện lành trong từng lời nói và việc làm để thế gian thêm ấm áp yêu thương.",
+  },
+];
 
 export function BuddhistNewsView() {
   const [category, setCategory] = useState<"all" | BuddhistNewsArticle["category"]>("all");
   const [selectedArticle, setSelectedArticle] = useState<BuddhistNewsArticle | null>(null);
+  const [slideIndex, setSlideIndex] = useState<number>(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setSlideIndex((prev) => (prev + 1) % BLESSING_SLIDES.length);
+    }, 5500);
+    return () => window.clearInterval(id);
+  }, []);
 
   const filtered = BUDDHIST_NEWS_ARTICLES.filter((a) => category === "all" || a.category === category);
 
@@ -67,6 +103,59 @@ export function BuddhistNewsView() {
 
   return (
     <div className="space-y-6">
+      {/* 5-Image Blessing Slider */}
+      <section className="relative overflow-hidden rounded-3xl border border-[#d4a017]/50 bg-[#2b1a17] text-[#faf6ee] shadow-md">
+        <div className="relative h-72 w-full sm:h-96 lg:h-[430px]">
+          <img
+            src={BLESSING_SLIDES[slideIndex].image}
+            alt={BLESSING_SLIDES[slideIndex].title}
+            className="h-full w-full object-cover object-[center_30%] transition-all duration-700"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#241512]/95 via-[#2b1a17]/45 to-transparent" />
+
+          {/* Prev / Next Controls */}
+          <button
+            type="button"
+            onClick={() => setSlideIndex((prev) => (prev - 1 + BLESSING_SLIDES.length) % BLESSING_SLIDES.length)}
+            className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-[#d4a017]/50 bg-[#241512]/70 p-2 text-[#f6e7c1] backdrop-blur-xs transition-colors hover:bg-[#3e2723]"
+            aria-label="Ảnh trước"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setSlideIndex((prev) => (prev + 1) % BLESSING_SLIDES.length)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-[#d4a017]/50 bg-[#241512]/70 p-2 text-[#f6e7c1] backdrop-blur-xs transition-colors hover:bg-[#3e2723]"
+            aria-label="Ảnh tiếp theo"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+
+          {/* Blessing Overlay */}
+          <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#d4a017] px-3 py-0.5 text-[11px] font-bold text-[#2b1a17]">
+              🪷 {BLESSING_SLIDES[slideIndex].title}
+            </span>
+            <p className="mt-2 max-w-2xl text-sm font-medium leading-relaxed text-[#faf6ee] sm:text-base">
+              “{BLESSING_SLIDES[slideIndex].blessing}”
+            </p>
+            <div className="mt-3 flex items-center gap-1.5">
+              {BLESSING_SLIDES.map((s, idx) => (
+                <button
+                  key={s.title}
+                  type="button"
+                  onClick={() => setSlideIndex(idx)}
+                  aria-label={`Chuyển tới ảnh ${idx + 1}`}
+                  className={`h-2 rounded-full transition-all ${
+                    idx === slideIndex ? "w-6 bg-[#d4a017]" : "w-2 bg-[#f6e7c1]/50 hover:bg-[#f6e7c1]"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Header & Category Filter */}
       <section className="rounded-2xl border border-[#e5d8c3] bg-[#fffdf8] p-5 shadow-xs">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

@@ -73,7 +73,43 @@ export function LunarCalendarView({
   const leadingEmpty = firstDayJs === 0 ? 6 : firstDayJs - 1;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
+    <div className="space-y-6">
+      {/* Banner Lịch Âm & Ngày Lễ (Chiều ngang gọn gàng, không cắt hình vị sư) */}
+      <section className="overflow-hidden rounded-2xl border border-[#d4a017]/50 bg-gradient-to-r from-[#2b1a17] via-[#3e2723] to-[#2b1a17] text-[#faf6ee] shadow-sm">
+        <div className="flex flex-col items-center justify-between gap-4 px-5 py-3.5 sm:flex-row sm:px-6">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#d4a017]/50 bg-[#241512]/80 px-2.5 py-0.5 text-[11px] font-semibold text-[#f6e7c1]">
+              <CalendarDays className="h-3.5 w-3.5 text-[#d4a017]" />
+              <span>Lịch Âm Việt Nam & Đại Lễ Phật Giáo</span>
+            </div>
+            <h2 className="text-base font-bold text-[#f6e7c1] sm:text-lg">
+              Ghi nhớ ngày Rằm, Mùng Một & các ngày Vía lớn
+            </h2>
+            <p className="text-xs text-[#e5d8c3]">
+              Thực hành tụng kinh, niệm Phật hay ngồi thiền vào các ngày cát tường đều được nhân đôi công đức (×2).
+            </p>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-3">
+            <div className="h-24 w-36 overflow-hidden rounded-xl border border-[#d4a017]/60 bg-[#241512] shadow-sm">
+              <img
+                src="/images/ommani/img-5.jpg"
+                alt="Vị sư hành trì thanh tịnh"
+                className="h-full w-full object-contain object-center"
+              />
+            </div>
+            <div className="hidden h-24 w-28 overflow-hidden rounded-xl border border-[#d4a017]/60 bg-[#241512] shadow-sm md:block">
+              <img
+                src="/images/ommani/img-2.jpg"
+                alt="Hoa sen cát tường"
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-3">
       {/* Main Monthly Solar + Lunar Grid */}
       <section className="rounded-2xl border border-[#e5d8c3] bg-[#fffdf8] p-5 shadow-xs lg:col-span-2">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -247,6 +283,7 @@ export function LunarCalendarView({
           </div>
         </div>
       </aside>
+      </div>
     </div>
   );
 }

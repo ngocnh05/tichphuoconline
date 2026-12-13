@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Sparkles, X } from "lucide-react";
 import { AuthModal } from "./AuthModal";
+import { BuddhistHistoryView } from "./BuddhistHistoryView";
 import { BuddhistNewsView } from "./BuddhistNewsView";
 import { DashboardView } from "./DashboardView";
 import { LeaderboardView } from "./LeaderboardView";
@@ -12,6 +13,7 @@ import { PracticeRoom } from "./PracticeRoom";
 import { ScriptureReader } from "./ScriptureReader";
 import type {
   AppTab,
+  HistoryArticleItem,
   LunarDateInfo,
   PracticeLogItem,
   PracticeRewardFeedback,
@@ -24,6 +26,7 @@ interface TichPhuocAppProps {
   initialUser: PublicUser | null;
   initialLogs: PracticeLogItem[];
   initialScriptures: ScriptureItem[];
+  initialHistoryArticles: HistoryArticleItem[];
   todayLunar: LunarDateInfo;
   initialCalendarYear: number;
   initialCalendarMonth: number;
@@ -35,6 +38,7 @@ export function TichPhuocApp({
   initialUser,
   initialLogs,
   initialScriptures,
+  initialHistoryArticles,
   todayLunar,
   initialCalendarYear,
   initialCalendarMonth,
@@ -156,6 +160,8 @@ export function TichPhuocApp({
           )}
 
           {activeTab === "news" && <BuddhistNewsView />}
+
+          {activeTab === "history" && <BuddhistHistoryView initialArticles={initialHistoryArticles} />}
 
           {activeTab === "leaderboard" && <LeaderboardView currentUser={user} />}
         </div>

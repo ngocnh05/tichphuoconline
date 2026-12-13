@@ -1,6 +1,6 @@
 import React from "react";
 import { getCurrentUser } from "@/lib/auth";
-import { getDb, PracticeLogRow, ScriptureRow } from "@/lib/db";
+import { getDb, HistoryArticleRow, PracticeLogRow, ScriptureRow } from "@/lib/db";
 import {
   getMonthCalendarGrid,
   getTodayLunarInfo,
@@ -8,7 +8,7 @@ import {
   getVietnamDateParts,
 } from "@/lib/lunar";
 import { TichPhuocApp } from "@/components/TichPhuocApp";
-import type { PracticeLogItem, ScriptureItem } from "@/types/app";
+import type { HistoryArticleItem, PracticeLogItem, ScriptureItem } from "@/types/app";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +21,12 @@ export default async function HomePage() {
       .prepare("SELECT * FROM scriptures ORDER BY sort_order ASC, created_at ASC")
       .all() as unknown as ScriptureRow[]
   ).map((row) => ({ ...row })) as ScriptureItem[];
+
+  const historyArticles = (
+    db
+      .prepare("SELECT * FROM history_articles ORDER BY sort_order ASC, created_at DESC")
+      .all() as unknown as HistoryArticleRow[]
+  ).map((row) => ({ ...row })) as HistoryArticleItem[];
 
   let logs: PracticeLogItem[] = [];
   if (user) {
@@ -42,6 +48,7 @@ export default async function HomePage() {
       initialUser={user}
       initialLogs={logs}
       initialScriptures={scriptures as ScriptureRow[]}
+      initialHistoryArticles={historyArticles}
       todayLunar={todayLunar}
       initialCalendarYear={year}
       initialCalendarMonth={month}

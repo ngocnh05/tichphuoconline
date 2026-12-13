@@ -13,7 +13,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { playTempleBellSound, playWoodenFishSound } from "@/lib/audio";
+import { playTempleBellSound, playWoodenBeadMoSound } from "@/lib/audio";
 import type { LunarDateInfo, PracticeRewardFeedback, PublicUser, ScriptureItem } from "@/types/app";
 
 interface ScriptureReaderProps {
@@ -55,6 +55,14 @@ export function ScriptureReader({
   const [watermark, setWatermark] = useState<"buddha" | "assembly" | "lotus" | "none">("buddha");
   const [moTapCount, setMoTapCount] = useState<number>(0);
   const [moRippleKey, setMoRippleKey] = useState<number>(0);
+  const [viewCounts, setViewCounts] = useState<Record<string, number>>(() => {
+    const map: Record<string, number> = {};
+    for (const s of scriptures) {
+      map[s.id] = s.view_count ?? 0;
+    }
+    return map;
+  });
+  const viewedIdsRef = useRef<Set<string>>(new Set());
 
   const WATERMARK_IMAGES: Record<"buddha" | "assembly" | "lotus", string> = {
     buddha: "/images/ommani/img-4.jpg",
@@ -77,6 +85,22 @@ export function ScriptureReader({
 
   useEffect(() => {
     setReadingStartedAt(Date.now());
+    const id = activeScripture?.id;
+    if (!id || viewedIdsRef.current.has(id)) return;
+    viewedIdsRef.current.add(id);
+
+    void fetch("/api/scriptures/view", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ scriptureId: id }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { viewCount?: number } | null) => {
+        if (data && typeof data.viewCount === "number") {
+          setViewCounts((prev) => ({ ...prev, [id]: data.viewCount! }));
+        }
+      })
+      .catch(() => {});
   }, [activeScripture?.id]);
 
   // Manage Screen Wake Lock cleanly
@@ -343,6 +367,13 @@ export function ScriptureReader({
                   </div>
                   <h3 className="mt-2 line-clamp-1 text-sm font-bold text-[#3e2723]">{item.title}</h3>
                   <p className="mt-1 line-clamp-2 text-xs text-[#6d4c41]">{item.summary}</p>
+                  <div className="mt-2 flex items-center justify-between text-[11px] text-[#8d6e63]">
+                    <span className="inline-flex items-center gap-1">
+                      <Eye className="h-3 w-3 text-[#c68b17]" />
+                      {(viewCounts[item.id] ?? item.view_count ?? 0).toLocaleString("vi-VN")} lượt xem
+                    </span>
+                    <span>~{item.estimated_minutes} phút</span>
+                  </div>
                 </button>
               );
             })}
@@ -363,9 +394,15 @@ export function ScriptureReader({
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#e5d8c3] pb-4">
             <div>
               <h2 className="text-xl font-bold text-[#3e2723] sm:text-2xl">{activeScripture.title}</h2>
-              {activeScripture.sanskrit_or_pali && (
-                <p className="mt-0.5 text-xs italic text-[#8d6e63]">{activeScripture.sanskrit_or_pali}</p>
-              )}
+              <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[#8d6e63]">
+                {activeScripture.sanskrit_or_pali && (
+                  <span className="italic">{activeScripture.sanskrit_or_pali}</span>
+                )}
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#f3ead9] px-2.5 py-0.5 font-semibold text-[#5d4037]">
+                  <Eye className="h-3.5 w-3.5 text-[#c68b17]" />
+                  {(viewCounts[activeScripture.id] ?? activeScripture.view_count ?? 0).toLocaleString("vi-VN")} lượt xem
+                </span>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -476,17 +513,17 @@ export function ScriptureReader({
             </div>
           </div>
 
-          {/* Floating Wooden Fish (Gõ mõ) fixed at middle-right while scrolling */}
+          {/* Floating Wooden Bead Mõ (Gõ mõ hạt gỗ) fixed at middle-right while scrolling */}
           <div className="fixed right-3 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-1.5 sm:right-6">
             <button
               type="button"
               onClick={() => {
-                if (soundEnabled) playWoodenFishSound();
+                if (soundEnabled) playWoodenBeadMoSound();
                 if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(12);
                 setMoTapCount((c) => c + 1);
                 setMoRippleKey((k) => k + 1);
               }}
-              title="Gõ mõ giữ nhịp khi tụng kinh"
+              title="Gõ mõ hạt gỗ giữ nhịp khi tụng kinh"
               className="relative flex h-16 w-16 flex-col items-center justify-center rounded-2xl border-2 border-[#d4a017]/80 bg-gradient-to-b from-[#5d4037] to-[#3e2723] text-[#f6e7c1] shadow-xl transition-transform hover:scale-105 active:scale-95 sm:h-20 sm:w-20"
             >
               {moRippleKey > 0 && (
@@ -495,8 +532,8 @@ export function ScriptureReader({
                   className="animate-ripple-glow pointer-events-none absolute inset-0 rounded-2xl border-2 border-[#d4a017]"
                 />
               )}
-              <span className="text-2xl sm:text-3xl">🪵</span>
-              <span className="mt-0.5 text-[10px] font-bold tracking-wide sm:text-xs">Gõ mõ</span>
+              <span className="text-2xl sm:text-3xl">📿</span>
+              <span className="mt-0.5 text-[10px] font-bold tracking-wide sm:text-xs">Mõ hạt gỗ</span>
             </button>
             <div className="rounded-full border border-[#d9c7ad] bg-[#fffdf8]/95 px-2.5 py-0.5 text-[10px] font-bold text-[#5d4037] shadow-xs">
               {moTapCount} tiếng

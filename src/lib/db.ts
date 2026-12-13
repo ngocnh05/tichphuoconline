@@ -28,6 +28,7 @@ export interface ScriptureRow {
   content: string;
   estimated_minutes: number;
   base_merit: number;
+  view_count: number;
   sort_order: number;
   created_at: string;
 }
@@ -52,12 +53,28 @@ export interface PracticeLogRow {
   created_at: string;
 }
 
+export interface HistoryArticleRow {
+  id: string;
+  title: string;
+  era_label: string;
+  summary: string;
+  content: string;
+  image_url: string;
+  source_ref: string;
+  is_user_created: number;
+  sort_order: number;
+  created_at: string;
+}
+
 const DATA_DIR = path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "tichphuoc.db");
 
 declare global {
   var __tichphuocDb: DatabaseSync | undefined;
+  var __tichphuocDbVersion: number | undefined;
 }
+
+const DB_SCHEMA_VERSION = 2;
 
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString("hex");
@@ -103,6 +120,7 @@ function createSchema(db: DatabaseSync): void {
       content TEXT NOT NULL,
       estimated_minutes INTEGER NOT NULL DEFAULT 5,
       base_merit INTEGER NOT NULL DEFAULT 20,
+      view_count INTEGER NOT NULL DEFAULT 0,
       sort_order INTEGER NOT NULL DEFAULT 100,
       created_at TEXT NOT NULL
     );
@@ -131,19 +149,36 @@ function createSchema(db: DatabaseSync): void {
 
     CREATE INDEX IF NOT EXISTS idx_logs_user_date ON practice_logs(user_id, practiced_date DESC);
     CREATE INDEX IF NOT EXISTS idx_logs_date ON practice_logs(practiced_date DESC);
+
+    CREATE TABLE IF NOT EXISTS history_articles (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      era_label TEXT NOT NULL DEFAULT '',
+      summary TEXT NOT NULL,
+      content TEXT NOT NULL,
+      image_url TEXT NOT NULL DEFAULT '/images/ommani/buddhist-teachings.jpg',
+      source_ref TEXT NOT NULL DEFAULT '',
+      is_user_created INTEGER NOT NULL DEFAULT 0,
+      sort_order INTEGER NOT NULL DEFAULT 100,
+      created_at TEXT NOT NULL
+    );
   `);
+
+  const scriptureCols = db.prepare("PRAGMA table_info(scriptures)").all() as { name: string }[];
+  if (!scriptureCols.some((c) => c.name === "view_count")) {
+    db.exec("ALTER TABLE scriptures ADD COLUMN view_count INTEGER NOT NULL DEFAULT 0");
+  }
 }
 
 function seedInitialData(db: DatabaseSync): void {
-  const scriptureCountRow = db.prepare("SELECT COUNT(*) as cnt FROM scriptures").get() as { cnt: number };
   const nowIso = new Date().toISOString();
 
-  if (scriptureCountRow.cnt === 0) {
+  {
     const insertScripture = db.prepare(`
-      INSERT INTO scriptures (
+      INSERT OR IGNORE INTO scriptures (
         id, slug, title, sanskrit_or_pali, category, summary, content,
-        estimated_minutes, base_merit, sort_order, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        estimated_minutes, base_merit, view_count, sort_order, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     const scriptures = [
@@ -156,6 +191,7 @@ function seedInitialData(db: DatabaseSync): void {
         summary: "Tinh yếu trí tuệ Bát Nhã quán chiếu ngũ uẩn giai không, giúp tâm buông xả phiền não và sợ hãi.",
         estimated_minutes: 4,
         base_merit: 20,
+        view_count: 1428,
         sort_order: 1,
         content: `Quán Tự Tại Bồ Tát hành thâm Bát Nhã Ba La Mật Đa thời, chiếu kiến ngũ uẩn giai không, độ nhất thiết khổ ách.
 
@@ -183,6 +219,7 @@ Ma Ha Bát Nhã Ba La Mật Đa.`,
         summary: "Thần chú đại bi của Đức Quán Thế Âm Bồ Tát gồm 84 câu, nuôi dưỡng lòng từ bi và sự che chở an lành.",
         estimated_minutes: 6,
         base_merit: 30,
+        view_count: 1892,
         sort_order: 2,
         content: `Nam mô Đại Bi Hội Thượng Phật Bồ Tát. (3 lần)
 
@@ -213,6 +250,7 @@ Thiên thủ thiên nhãn vô ngại Đại Bi tâm Đà La Ni.
         summary: "Lời Phật dạy về tâm từ bi rộng mở không bờ bến, sống hiền hòa, khiêm cung và an tịnh.",
         estimated_minutes: 4,
         base_merit: 20,
+        view_count: 964,
         sort_order: 3,
         content: `Người muốn đạt đến cảnh giới an bình tối thượng cần thực hành những điều thiện lành sau đây:
 
@@ -254,6 +292,7 @@ Bao lâu còn tỉnh thức, hãy an trú trong chánh niệm từ bi ấy.
         summary: "Lời sám hối nhẹ nhàng chuyển hóa lỗi lầm trong ngày và hồi hướng công đức cho muôn loài.",
         estimated_minutes: 3,
         base_merit: 15,
+        view_count: 1156,
         sort_order: 4,
         content: `— SÁM HỐI —
 Đệ tử từ vô thủy kiếp đến nay,
@@ -279,6 +318,212 @@ Hướng về khắp tất cả,
 Đệ tử và chúng sanh,
 Đều trọn thành Phật đạo.`,
       },
+      {
+        id: "scr-luc-tu-dai-minh",
+        slug: "luc-tu-dai-minh-chan-ngon",
+        title: "Lục Tự Đại Minh Chân Ngôn (Om Mani Padme Hum)",
+        sanskrit_or_pali: "Oṃ Maṇi Padme Hūṃ — Tâm chú Đức Quán Thế Âm",
+        category: "chu",
+        summary: "Sáu chữ chân ngôn vi diệu khai mở lòng từ bi thanh tịnh, xua tan phiền não và nuôi lớn tâm Bồ Đề.",
+        estimated_minutes: 3,
+        base_merit: 15,
+        view_count: 2145,
+        sort_order: 5,
+        content: `Nam mô Đại Từ Đại Bi Cứu Khổ Cứu Nạn Quán Thế Âm Bồ Tát. (3 lần)
+
+Án Ma Ni Bát Di Hồng.
+(Oṃ Maṇi Padme Hūṃ)
+
+Quán tưởng đóa sen báu nở rộ giữa tâm, từng tiếng niệm vang lên nhẹ nhàng, thanh tịnh:
+- Án (Oṃ): Thanh tịnh thân, khẩu, ý.
+- Ma Ni (Maṇi): Viên ngọc như ý của lòng từ bi.
+- Bát Di (Padme): Đóa hoa sen thanh khiết của trí tuệ.
+- Hồng (Hūṃ): Sự hợp nhất bất khả phân giữa từ bi và trí tuệ.
+
+Trì tụng nhất tâm 21 biến, 54 biến hoặc 108 biến:
+Án Ma Ni Bát Di Hồng...
+Án Ma Ni Bát Di Hồng...
+Án Ma Ni Bát Di Hồng...`,
+      },
+      {
+        id: "scr-chu-chuan-de",
+        slug: "than-chu-chuan-de",
+        title: "Thần Chú Chuẩn Đề (Thất Câu Chi Phật Mẫu)",
+        sanskrit_or_pali: "Cundī Dhāraṇī — Trì tụng thanh tịnh tâm ý",
+        category: "chu",
+        summary: "Thần chú giúp hành giả giữ tâm thanh tịnh, tăng trưởng phước trí và vượt qua chướng duyên trên đường tu.",
+        estimated_minutes: 4,
+        base_merit: 20,
+        view_count: 1084,
+        sort_order: 6,
+        content: `Khể thủ quy y Tô Tất Đế,
+Đầu diện đảnh lễ Thất Câu Chi.
+Ngã kim xưng tán Đại Chuẩn Đề,
+Duy nguyện từ bi thùy gia hộ.
+
+Nam mô Tát Đa Nẫm, Tam Miệu Tam Bồ Đà, Câu Chi Nẫm, Đát Điệt Tha:
+Án, Chiết Lệ Chủ Lệ, Chuẩn Đề Ta Bà Ha. (21 lần)
+
+— KỆ TÁN THÁN —
+Chuẩn Đề công đức tụ,
+Tịch tịnh tâm thường tụng.
+Nhất thiết chư đại nạn,
+Vô năng xâm thị nhơn.
+Thiên thượng cập nhân gian,
+Thọ phước như Phật đẳng.
+Ngộ thử như ý châu,
+Định hoạch vô đẳng đẳng.`,
+      },
+      {
+        id: "scr-chu-vang-sanh",
+        slug: "than-chu-vang-sanh",
+        title: "Vãng Sanh Tịnh Độ Thần Chú",
+        sanskrit_or_pali: "Sukhāvatīvyūha Dhāraṇī — Bạt Nhất Thiết Nghiệp Chướng",
+        category: "chu",
+        summary: "Thần chú cầu nguyện tiêu trừ nghiệp chướng, tâm an định hướng về cõi Tịnh Độ an lành.",
+        estimated_minutes: 3,
+        base_merit: 15,
+        view_count: 932,
+        sort_order: 7,
+        content: `Nam mô A Di Đà Bà Dạ,
+Đa Tha Già Đa Dạ,
+Đa Địa Dạ Tha.
+A Di Rị Đô Bà Tỳ,
+A Di Rị Đa Tất Đam Bà Tỳ,
+A Di Rị Đa Tỳ Ca Lan Đế,
+A Di Rị Đa Tỳ Ca Lan Đa,
+Già Di Nị Già Già Na,
+Chỉ Đa Ca Lệ Ta Bà Ha. (7 lần hoặc 21 lần)
+
+Nam mô Tây Phương Cực Lạc Thế Giới Đại Từ Đại Bi A Di Đà Phật.`,
+      },
+      {
+        id: "scr-kinh-pho-mon",
+        slug: "kinh-pho-mon-trich",
+        title: "Kinh Phổ Môn (Phẩm Quán Thế Âm Bồ Tát — Trích yếu)",
+        sanskrit_or_pali: "Saddharmapuṇḍarīka Sūtra — Kinh Diệu Pháp Liên Hoa",
+        category: "kinh",
+        summary: "Nói về hạnh nguyện lắng nghe tiếng khổ của Đức Quán Thế Âm Bồ Tát, ứng hiện tùy duyên cứu độ chúng sanh.",
+        estimated_minutes: 7,
+        base_merit: 30,
+        view_count: 1570,
+        sort_order: 8,
+        content: `Lúc bấy giờ, Ngài Vô Tận Ý Bồ Tát liền từ chỗ ngồi đứng dậy, trịch áo vai bên hữu, chắp tay hướng về Phật mà thưa rằng:
+"Bạch Thế Tôn! Quán Thế Âm Bồ Tát do nhân duyên gì mà tên là Quán Thế Âm?"
+
+Phật bảo Ngài Vô Tận Ý:
+"Thiện nam tử! Nếu có vô lượng trăm nghìn muôn ức chúng sanh chịu các khổ não, nghe danh hiệu Quán Thế Âm Bồ Tát, một lòng xưng danh, Quán Thế Âm Bồ Tát tức thì xem xét tiếng xưng niệm đó, đều được giải thoát.
+
+Nếu có người trì danh hiệu Quán Thế Âm Bồ Tát này, dầu vào trong lửa lớn, lửa chẳng cháy được, nhờ sức uy thần của Bồ Tát vậy.
+Nếu bị nước lớn làm trôi, xưng danh hiệu Bồ Tát thì liền gặp chỗ cạn.
+
+Nếu có chúng sanh nhiều lòng dâm dục, thường cung kính niệm Quán Thế Âm Bồ Tát, liền được ly dục.
+Nếu người nhiều giận hờn, thường cung kính niệm Quán Thế Âm Bồ Tát, liền được lìa sân.
+Nếu người nhiều ngu si, thường cung kính niệm Quán Thế Âm Bồ Tát, liền được lìa si.
+
+Vô Tận Ý! Quán Thế Âm Bồ Tát có sức uy thần lớn như thế, nhiều sự lợi ích. Cho nên chúng sanh thường phải một lòng tưởng nhớ."
+
+Nam mô Đại Bi Quán Thế Âm Bồ Tát. (3 lần)`,
+      },
+      {
+        id: "scr-kinh-duoc-su",
+        slug: "kinh-duoc-su-tam-chu",
+        title: "Kinh Dược Sư & Tâm Chú Dược Sư Lưu Ly Quang Phật",
+        sanskrit_or_pali: "Bhaiṣajyaguru — Cầu nguyện thân tâm an khang, tiêu tai giải nạn",
+        category: "kinh",
+        summary: "Niệm danh hiệu và tâm chú Đức Phật Dược Sư Lưu Ly Quang Như Lai, cầu sức khỏe, bình an và sáng suốt.",
+        estimated_minutes: 5,
+        base_merit: 25,
+        view_count: 1310,
+        sort_order: 9,
+        content: `Nam mô Đông Phương Giáo Chủ Tiêu Tai Diên Thọ Dược Sư Lưu Ly Quang Vương Phật. (3 lần)
+
+— MƯỜI HAI ĐẠI NGUYỆN (TÓM LƯỢC) —
+Nguyện thân tâm sáng suốt như ngọc lưu ly,
+Không còn bệnh khổ, không còn thiếu thốn,
+Ai nấy đều an trụ trong chánh kiến, giữ gìn giới hạnh,
+Xa lìa các điều ác, trọn vẹn đạo Bồ Đề.
+
+— DƯỢC SƯ QUÁN ĐẢNH CHÂN NGÔN —
+Nam mô Bạc Già Phạt Đế, Bệ Sát Xã, Lũ Rô Thích Lưu Ly, Bát Lạt Bà, Hát Ra Xà Dạ, Đát Tha Yết Đa Da, A Ra Hát Đế, Tam Miệu Tam Bột Đà Dạ. Đát Điệt Tha:
+Án, Bệ Sát Thệ, Bệ Sát Thệ, Bệ Sát Xã, Tam Một Yết Đế Ta Bà Ha. (7 lần hoặc 21 lần)
+
+Nguyện cho tất cả bệnh khổ đều tiêu trừ, thân tâm thường an lạc.`,
+      },
+      {
+        id: "scr-kinh-a-di-da",
+        slug: "kinh-a-di-da-trich",
+        title: "Kinh A Di Đà (Trích yếu Tịnh Độ)",
+        sanskrit_or_pali: "Sukhāvatīvyūha Sūtra — Niệm Phật giữ tâm nhất niệm",
+        category: "kinh",
+        summary: "Mô tả cảnh giới Cực Lạc thanh tịnh và pháp môn niệm Phật nhất tâm bất loạn.",
+        estimated_minutes: 6,
+        base_merit: 25,
+        view_count: 1190,
+        sort_order: 10,
+        content: `Như thị ngã văn. Nhất thời Phật tại Xá Vệ Quốc, Kỳ Thọ Cấp Cô Độc Viên...
+
+Xá Lợi Phất! Cõi nước Cực Lạc kia có ao bảy báu, nước tám công đức tràn đầy trong ao, đáy ao thuần dùng cát vàng trải đất. Trên bốn bờ ao có thềm đường bằng vàng, bạc, lưu ly, pha lê hợp thành; trên có lầu gác cũng đều trang nghiêm bằng vàng, bạc, lưu ly, pha lê, xa cừ, xích châu, mã não.
+
+Trong ao có hoa sen lớn bằng bánh xe: sắc xanh ánh sáng xanh, sắc vàng ánh sáng vàng, sắc đỏ ánh sáng đỏ, sắc trắng ánh sáng trắng, vi diệu thơm sạch.
+
+Xá Lợi Phất! Chúng sanh nghe nói cõi ấy, nên phải phát nguyện sanh về cõi nước kia. Vì cớ sao? Đặng cùng với các bậc Thượng Thiện Nhân đồng hội một chỗ.
+
+Chẳng phải ít thiện căn phước đức nhân duyên mà được sanh về cõi kia đâu. Nếu có thiện nam tử, thiện nữ nhân nào nghe nói Đức A Di Đà Phật, chấp trì danh hiệu hoặc một ngày, hai ngày... đến bảy ngày, một lòng không loạn, tâm không điên đảo, liền được vãng sanh cõi nước Cực Lạc.
+
+Nam mô A Di Đà Phật. (10 lần)`,
+      },
+      {
+        id: "scr-sam-hoi-luc-can",
+        slug: "sam-hoi-luc-can",
+        title: "Bài Sám Hối Sáu Căn (Lục Căn Sám Hối)",
+        sanskrit_or_pali: "Thanh tịnh hóa mắt, tai, mũi, lưỡi, thân, ý",
+        category: "sam_hoi",
+        summary: "Quán chiếu và sám hối những lỗi lầm phát sinh từ sáu giác quan trong đời sống hàng ngày.",
+        estimated_minutes: 4,
+        base_merit: 20,
+        view_count: 874,
+        sort_order: 11,
+        content: `Đệ tử chúng con, từ bao đời kiếp đến nay, vì vô minh che lấp nên sáu căn thường chạy theo trần cảnh:
+
+1. Mắt (Nhãn căn): Hay nhìn điều sai trái, khởi tâm tham đắm, ganh ghét. Nay xin phát nguyện nhìn đời bằng ánh mắt từ bi và thấu hiểu.
+2. Tai (Nhĩ căn): Hay nghe lời thị phi, dễ nổi sân hận khi nghe lời nghịch ý. Nay xin lắng nghe với tâm bình tĩnh và bao dung.
+3. Mũi (Tỷ căn): Hay đắm nhiễm hương thơm, phân biệt hơn thua. Nay xin giữ hơi thở chánh niệm nhẹ nhàng.
+4. Lưỡi (Thiệt căn): Hay nói lời dối trá, chia rẽ, nóng nảy, làm tổn thương người khác. Nay xin nói lời chân thật, ái ngữ và hòa hợp.
+5. Thân (Thân căn): Hay sát sanh, trộm cắp, buông lung. Nay xin giữ thân đoan chánh, làm việc thiện lành giúp đời.
+6. Ý (Ý căn): Hay khởi niệm tham, sân, si, nghi ngờ, cố chấp. Nay xin quay về soi sáng tự tâm, nuôi dưỡng chánh niệm.
+
+Nam mô Cầu Sám Hối Bồ Tát Ma Ha Tát. (3 lần)`,
+      },
+      {
+        id: "scr-ke-tu-vo-luong-tam",
+        slug: "ke-tu-vo-luong-tam",
+        title: "Kệ Tứ Vô Lượng Tâm & Thực Tập Hằng Ngày",
+        sanskrit_or_pali: "Từ – Bi – Hỷ – Xả",
+        category: "ke",
+        summary: "Những bài kệ ngắn gọn giúp nuôi dưỡng bốn tâm rộng lớn: Từ, Bi, Hỷ, Xả trong sinh hoạt mỗi ngày.",
+        estimated_minutes: 3,
+        base_merit: 15,
+        view_count: 1025,
+        sort_order: 12,
+        content: `— KỆ TỨ VÔ LƯỢNG TÂM —
+Nguyện cho lòng Từ rộng mở, mang niềm vui đến cho mọi loài.
+Nguyện cho lòng Bi sâu sắc, góp phần vơi bớt khổ đau cho đời.
+Nguyện cho lòng Hỷ trong sáng, biết vui cùng niềm vui của người khác.
+Nguyện cho tâm Xả thênh thang, không vướng mắc yêu ghét, hơn thua.
+
+— KỆ THỨC DẬY BUỔI SÁNG —
+Thức dậy miệng mỉm cười,
+Hăm bốn giờ tinh khôi.
+Xin nguyện sống trọn vẹn,
+Mắt thương nhìn cuộc đời.
+
+— KỆ HÍT THỞ CHÁNH NIỆM —
+Thở vào, tâm tĩnh lặng.
+Thở ra, miệng mỉm cười.
+An trú trong hiện tại,
+Giờ phút đẹp tuyệt vời.`,
+      },
     ];
 
     for (const s of scriptures) {
@@ -292,8 +537,13 @@ Hướng về khắp tất cả,
         s.content,
         s.estimated_minutes,
         s.base_merit,
+        s.view_count,
         s.sort_order,
         nowIso
+      );
+      db.prepare("UPDATE scriptures SET view_count = ? WHERE id = ? AND COALESCE(view_count, 0) = 0").run(
+        s.view_count,
+        s.id
       );
     }
   }
@@ -556,6 +806,105 @@ Hướng về khắp tất cả,
       );
     }
   }
+
+  const insertHistory = db.prepare(`
+    INSERT OR IGNORE INTO history_articles (
+      id, title, era_label, summary, content, image_url, source_ref, is_user_created, sort_order, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+  `);
+
+  const historySeeds = [
+    {
+      id: "hist-nguon-goc-an-do",
+      title: "Nguồn gốc ra đời của Phật giáo tại Ấn Độ cổ đại",
+      era_label: "Thế kỷ VI TCN · Ấn Độ",
+      summary: "Hành trình Thái tử Tất Đạt Đa rời hoàng cung tìm đạo giải thoát, thành đạo dưới cội Bồ Đề và khai sáng Đạo Phật.",
+      image_url: "/images/dashboard-buddha-lotus.jpg",
+      source_ref: "Tham khảo: yentutunglam.com.vn/nguon-goc-cua-phat-giao",
+      sort_order: 1,
+      content: `Phật giáo ra đời cách đây hơn 2.500 năm tại vùng Bắc Ấn Độ cổ đại (nay thuộc vùng biên giới Nepal – Ấn Độ), gắn liền với cuộc đời và hành trình giác ngộ của Đức Phật Thích Ca Mâu Ni (tên thế tục là Thái tử Siddhartha Gautama – Tất Đạt Đa).
+
+Sinh ra trong hoàng tộc dòng họ Thích-ca tại thành Ca-tỳ-la-vệ, Ngài sống trong cảnh nhung lụa nhưng sớm trăn trở trước bốn nỗi khổ lớn của kiếp người: Sinh, Lão, Bệnh, Tử. Năm 29 tuổi, Thái tử quyết định xuất gia tầm đạo để tìm con đường giải thoát khổ đau cho tự thân và muôn loài.
+
+Sau 6 năm tu tập khổ hạnh và thiền định sâu sắc, vào đêm trăng tròn tháng Tư âm lịch dưới cội cây Bồ Đề tại Bồ Đề Đạo Tràng (Bodh Gaya), Ngài chứng đắc Vô Thượng Chánh Đẳng Chánh Giác, trở thành Đức Phật – Đấng Giác Ngộ.
+
+Từ bài pháp đầu tiên tại Vườn Lộc Uyển (Tứ Diệu Đế và Bát Chánh Đạo), Đức Phật dành suốt 45 năm đi khắp lưu vực sông Hằng hoằng dương Chánh pháp, đặt nền móng cho một tôn giáo của trí tuệ, từ bi và bình đẳng lan tỏa khắp châu Á và thế giới.`,
+    },
+    {
+      id: "hist-du-nhap-viet-nam",
+      title: "Phật giáo truyền vào Việt Nam từ bao giờ? Dấu ấn Luy Lâu – Giao Châu",
+      era_label: "Đầu Công nguyên · Giao Châu",
+      summary: "Theo các sử liệu cổ, Phật giáo đến Việt Nam từ rất sớm vào đầu Công nguyên qua đường biển từ Ấn Độ, hình thành trung tâm Luy Lâu sầm uất.",
+      image_url: "/images/ommani/img-3.jpg",
+      source_ref: "Tham khảo: giacngo.vn (Phật giáo truyền vào nước ta từ lúc nào)",
+      sort_order: 2,
+      content: `Theo các tư liệu lịch sử và nghiên cứu của Giáo hội Phật giáo Việt Nam (đặc biệt được dẫn trong Thiền uyển tập anh và các công trình đăng trên Giác Ngộ Online), Phật giáo truyền vào Việt Nam rất sớm, ngay từ khoảng đầu Công nguyên (thế kỷ I – II).
+
+Do nằm trên tuyến giao thương hàng hải quan trọng nối liền Ấn Độ và Trung Hoa, các thương nhân và nhà sư Ấn Độ (như Ma-ha-kỳ-vực, Khương Tăng Hội, Chi Cương Lương...) đã mang Đạo Phật đến vùng đất Giao Châu (Bắc Bộ ngày nay) trước cả khi Phật giáo phát triển mạnh ở vùng Lạc Dương (Trung Quốc).
+
+Trung tâm Phật giáo Luy Lâu (thuộc Thuận Thành, Bắc Ninh ngày nay) sớm trở thành một trong ba trung tâm Phật giáo lớn nhất thời bấy giờ cùng với Lạc Dương và Bành Thành. Tại đây, hàng chục ngôi chùa được dựng lên, hàng trăm vị tăng sĩ tu học, và nhiều bộ kinh điển chữ Hán đầu tiên cũng được phiên dịch hoặc chú giải tại Giao Châu (như tác phẩm Lý Hoặc Luận của Mâu Bác).
+
+Nhờ tinh thần từ bi, hòa bình và dung hợp, Phật giáo nhanh chóng hòa quyện với tín ngưỡng dân gian Việt Nam (như tín ngưỡng Tứ Pháp: Pháp Vân, Pháp Vũ, Pháp Lôi, Pháp Điện) và gắn bó sâu sắc với đời sống tinh thần người Việt.`,
+    },
+    {
+      id: "hist-ly-tran-truc-lam",
+      title: "Thời đại Hoàng kim Lý – Trần & Thiền phái Trúc Lâm Yên Tử",
+      era_label: "Thế kỷ XI – XIV · Đại Việt",
+      summary: "Phật giáo trở thành quốc giáo dưới triều Lý – Trần, đỉnh cao là Thiền phái Trúc Lâm Yên Tử do Phật hoàng Trần Nhân Tông sáng lập.",
+      image_url: "/images/ommani/img-8.jpg",
+      source_ref: "Tham khảo: yentutunglam.com.vn",
+      sort_order: 3,
+      content: `Bước vào kỷ nguyên độc lập tự chủ, đặc biệt dưới hai triều đại nhà Lý (1009–1225) và nhà Trần (1225–1400), Phật giáo Việt Nam bước vào thời kỳ phát triển rực rỡ nhất, đóng vai trò trụ cột tư tưởng, văn hóa và giáo dục của quốc gia Đại Việt.
+
+Nhiều vị cao tăng uyên bác như Thiền sư Vạn Hạnh, Thiền sư Không Lộ, Từ Đạo Hạnh... không chỉ là bậc thầy tâm linh mà còn là cố vấn giúp vua trị quốc an dân. Hàng loạt công trình kiến trúc nổi tiếng như Chùa Một Cột, Chùa Dâu, Tháp Báo Thiên, Chùa Phổ Minh được xây dựng.
+
+Đỉnh cao của bản sắc Phật giáo Việt Nam là sự ra đời của Thiền phái Trúc Lâm Yên Tử vào cuối thế kỷ XIII, do Phật hoàng Trần Nhân Tông (vị vua anh minh hai lần lãnh đạo quân dân đánh thắng giặc Nguyên Mông) sáng lập sau khi nhường ngôi lên núi Yên Tử tu hành.
+
+Với tư tưởng "Cư trần lạc đạo" (Sống giữa đời vẫn vui với Đạo), Thiền phái Trúc Lâm thống nhất các dòng thiền đương thời, kết hợp hài hòa giữa tu tập giải thoát với tinh thần yêu nước, nhập thế phụng sự dân tộc.`,
+    },
+    {
+      id: "hist-le-nguyen-chan-hung",
+      title: "Từ thời Lê – Nguyễn đến Phong trào Chấn hưng Phật giáo",
+      era_label: "Thế kỷ XV – XX",
+      summary: "Phật giáo đi vào đời sống làng xã, hòa quyện Tam giáo đồng nguyên và chuyển mình mạnh mẽ trong thế kỷ XX.",
+      image_url: "/images/ommani/buddhist-teachings.jpg",
+      source_ref: "Tổng hợp lịch sử Phật giáo Việt Nam",
+      sort_order: 4,
+      content: `Từ thế kỷ XV (triều Hậu Lê), dù Nho giáo giữ vai trò chủ đạo trong khoa cử và hành chính, Phật giáo vẫn bám rễ sâu bền trong lòng dân gian với câu ca quen thuộc: "Đất vua, chùa làng, phong cảnh Bụt". Nhiều dòng thiền mới như Lâm Tế, Tào Động truyền vào Đàng Trong và Đàng Ngoài, tạo nên hệ thống chùa chiền khắp ba miền Bắc – Trung – Nam.
+
+Sang đầu thế kỷ XX (thập niên 1920–1940), trước bối cảnh đất nước thuộc địa và sự suy giảm về tổ chức, Phong trào Chấn hưng Phật giáo nổ ra sôi nổi ở cả ba kỳ nhằm thống nhất giáo hội, mở trường Phật học, dịch kinh sách ra chữ Quốc ngữ và đào tạo tăng tài.
+
+Trong giai đoạn đấu tranh giành độc lập và thống nhất đất nước, Phật giáo Việt Nam tiếp tục đồng hành cùng dân tộc, nổi bật với tinh thần vị pháp thiêu thân của Bồ tát Thích Quảng Đức năm 1963 vì hòa bình và tự do tín ngưỡng.`,
+    },
+    {
+      id: "hist-hien-dai",
+      title: "Phật giáo Việt Nam từ 1981 đến nay: Đạo pháp – Dân tộc",
+      era_label: "1981 – Hiện nay",
+      summary: "Sự thành lập Giáo hội Phật giáo Việt Nam thống nhất và bước chuyển mình hoằng pháp, từ thiện, chánh niệm trong thời đại số.",
+      image_url: "/images/practice-banner.jpg",
+      source_ref: "Tham khảo: giacngo.vn",
+      sort_order: 5,
+      content: `Ngày 07/11/1981, tại Chùa Quán Sứ (Hà Nội), Hội nghị đại biểu thống nhất Phật giáo Việt Nam đã long trọng thành lập Giáo hội Phật giáo Việt Nam (GHPGVN), quy tụ 9 hệ phái và tổ chức Phật giáo trên cả nước dưới phương châm: "Đạo pháp – Dân tộc – Chủ nghĩa xã hội".
+
+Từ đó đến nay, Phật giáo Việt Nam không ngừng mở rộng các hoạt động giáo dục Phật học (với 4 Học viện Phật giáo tại Hà Nội, Huế, TP.HCM và Cần Thơ), an sinh xã hội, cứu trợ thiên tai, bảo vệ môi trường và giao lưu Phật giáo quốc tế (nhiều lần đăng cai Đại lễ Vesak Liên Hợp Quốc).
+
+Trong nhịp sống hiện đại ngày nay, tinh thần thực hành chánh niệm, nghe pháp thoại, tụng kinh và thiền định trực tuyến ngày càng gần gũi với giới trẻ, giúp mỗi người tìm lại sự bình an nội tâm giữa bộn bề công việc.`,
+    },
+  ];
+
+  for (const h of historySeeds) {
+    insertHistory.run(
+      h.id,
+      h.title,
+      h.era_label,
+      h.summary,
+      h.content,
+      h.image_url,
+      h.source_ref,
+      h.sort_order,
+      nowIso
+    );
+  }
 }
 
 export function getDb(): DatabaseSync {
@@ -563,10 +912,12 @@ export function getDb(): DatabaseSync {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
-    const db = new DatabaseSync(DB_PATH);
-    createSchema(db);
-    seedInitialData(db);
-    globalThis.__tichphuocDb = db;
+    globalThis.__tichphuocDb = new DatabaseSync(DB_PATH);
+  }
+  if (globalThis.__tichphuocDbVersion !== DB_SCHEMA_VERSION) {
+    createSchema(globalThis.__tichphuocDb);
+    seedInitialData(globalThis.__tichphuocDb);
+    globalThis.__tichphuocDbVersion = DB_SCHEMA_VERSION;
   }
   return globalThis.__tichphuocDb;
 }
